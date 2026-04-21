@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Submission Result</title>
+    {% if submission.status == "PROCESSING" %}
+    <meta http-equiv="refresh" content="2" />
+    {% endif %}
+    <style>
+      :root {
+        --ink: #1d2830;
+        --muted: #5c6872;
+        --panel: #ffffff;
+        --line: rgba(255, 255, 255, 0.64);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Trebuchet MS", Arial, sans-serif;
+        color: var(--ink);
+        background:
+          linear-gradient(rgba(10, 21, 31, 0.6), rgba(10, 21, 31, 0.6)),
+          url("{{ url_for('static', filename='background.jpeg') }}") center center / cover no-repeat fixed;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      main {
+        width: min(720px, 100%);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 24px 60px rgba(7, 16, 24, 0.34);
+      }
+
+      .pill {
+        display: inline-flex;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        background: {% if submission.status == "READY" %}#d8f1dc{% elif submission.status == "NEEDS REVISION" %}#ffe6c5{% elif submission.status == "INCOMPLETE" %}#ffd8d8{% else %}#e5ecf2{% endif %};
+        color: #22313b;
+      }
+
+      dl {
+        margin: 24px 0 0;
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        gap: 14px 16px;
+      }
+
+      dt {
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      dd {
+        margin: 0;
+      }
+
+      a {
+        color: #205d4f;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="pill">{{ submission.status }}</div>
+      <h1>Poster Submission Outcome</h1>
+      <p>{{ submission.note }}</p>
+
+      <dl>
+        <dt>Submission ID</dt>
+        <dd>{{ submission.id }}</dd>
+
+        <dt>Title</dt>
+        <dd>{{ submission.title or "(missing)" }}</dd>
+
+        <dt>Description</dt>
+        <dd>{{ submission.description or "(missing)" }}</dd>
+
+        <dt>Poster Filename</dt>
+        <dd>{{ submission.poster_filename or "(missing)" }}</dd>
+
+        <dt>Last Updated</dt>
+        <dd
+          id="last-updated"
+          data-iso-timestamp="{{ submission.updated_at }}"
+        >
+          {{ submission.updated_at }}
+        </dd>
+      </dl>
+
+      <p>
+        <a href="/">Submit another poster</a>
+      </p>
+    </main>
+    <script>
+      (function () {
+        const timestampNode = document.getElementById("last-updated");
+        if (!timestampNode) return;
+
+        const isoTimestamp = timestampNode.dataset.isoTimestamp;
+        const parsedDate = new Date(isoTimestamp);
+        if (Number.isNaN(parsedDate.getTime())) return;
+
+        const pad = (value) => String(value).padStart(2, "0");
+        const formatted =
+          parsedDate.getFullYear() +
+          "-" +
+          pad(parsedDate.getMonth() + 1) +
+          "-" +
+          pad(parsedDate.getDate()) +
+          " " +
+          pad(parsedDate.getHours()) +
+          ":" +
+          pad(parsedDate.getMinutes()) +
+          ":" +
+          pad(parsedDate.getSeconds());
+
+        timestampNode.textContent = formatted;
+      })();
+    </script>
+  </body>
+</html>

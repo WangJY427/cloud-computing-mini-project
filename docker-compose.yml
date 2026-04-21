@@ -1,0 +1,65 @@
+services:
+  presentation-service:
+    build:
+      context: .
+      dockerfile: services/presentation/Dockerfile
+    environment:
+      WORKFLOW_SERVICE_URL: http://workflow-service:5001
+    ports:
+      - "8000:5000"
+    depends_on:
+      - workflow-service
+
+  workflow-service:
+    build:
+      context: .
+      dockerfile: services/workflow/Dockerfile
+    environment:
+      DATA_SERVICE_URL: http://data-service:5002
+      SUBMISSION_EVENT_FUNCTION_URL: http://submission-event-function:8080/2015-03-31/functions/function/invocations
+    ports:
+      - "8001:5001"
+    depends_on:
+      - data-service
+      - submission-event-function
+
+  data-service:
+    build:
+      context: .
+      dockerfile: services/data/Dockerfile
+    environment:
+      DATABASE_PATH: /app/data/submissions.db
+    ports:
+      - "8002:5002"
+    volumes:
+      - data-volume:/app/data
+
+  submission-event-function:
+    build:
+      context: .
+      dockerfile: functions/submission_event/Dockerfile
+    environment:
+      PROCESSING_FUNCTION_URL: http://processing-function:8080/2015-03-31/functions/function/invocations
+    depends_on:
+      - processing-function
+
+  processing-function:
+    build:
+      context: .
+      dockerfile: functions/processing/Dockerfile
+    environment:
+      RESULT_UPDATE_FUNCTION_URL: http://result-update-function:8080/2015-03-31/functions/function/invocations
+    depends_on:
+      - result-update-function
+
+  result-update-function:
+    build:
+      context: .
+      dockerfile: functions/result_update/Dockerfile
+    environment:
+      DATA_SERVICE_URL: http://data-service:5002
+    depends_on:
+      - data-service
+
+volumes:
+  data-volume:
